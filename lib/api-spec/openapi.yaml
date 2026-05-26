@@ -3,20 +3,36 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: AI CRM Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: customers
+    description: Customer management
+  - name: leads
+    description: Lead management
+  - name: tasks
+    description: Tasks and reminders
+  - name: activities
+    description: Activity timeline
+  - name: analytics
+    description: Analytics and insights
+  - name: ai
+    description: AI-powered features
+  - name: users
+    description: User management
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,7 +40,740 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── Auth ────────────────────────────────────────────────────────────────
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  # ─── Users ───────────────────────────────────────────────────────────────
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all team members
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Users list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get a user by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ─── Customers ───────────────────────────────────────────────────────────
+  /customers:
+    get:
+      operationId: listCustomers
+      tags: [customers]
+      summary: List customers with optional filters
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: industry
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Paginated customer list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerPage"
+    post:
+      operationId: createCustomer
+      tags: [customers]
+      summary: Create a new customer
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+
+  /customers/{id}:
+    get:
+      operationId: getCustomer
+      tags: [customers]
+      summary: Get a customer by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Customer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateCustomer
+      tags: [customers]
+      summary: Update a customer
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+    delete:
+      operationId: deleteCustomer
+      tags: [customers]
+      summary: Delete a customer
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /customers/{id}/activities:
+    get:
+      operationId: getCustomerActivities
+      tags: [customers]
+      summary: Get activity timeline for a customer
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Activities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Activity"
+
+  # ─── Leads ───────────────────────────────────────────────────────────────
+  /leads:
+    get:
+      operationId: listLeads
+      tags: [leads]
+      summary: List leads with optional filters
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: stage
+          in: query
+          schema:
+            type: string
+        - name: assignedTo
+          in: query
+          schema:
+            type: integer
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: Paginated leads
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeadPage"
+    post:
+      operationId: createLead
+      tags: [leads]
+      summary: Create a new lead
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeadInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+
+  /leads/{id}:
+    get:
+      operationId: getLead
+      tags: [leads]
+      summary: Get a lead by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Lead
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateLead
+      tags: [leads]
+      summary: Update a lead
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeadUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+    delete:
+      operationId: deleteLead
+      tags: [leads]
+      summary: Delete a lead
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /leads/{id}/stage:
+    patch:
+      operationId: updateLeadStage
+      tags: [leads]
+      summary: Move a lead to a different pipeline stage
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeadStageUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+
+  /leads/pipeline:
+    get:
+      operationId: getPipeline
+      tags: [leads]
+      summary: Get leads grouped by pipeline stage
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Pipeline board
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PipelineBoard"
+
+  # ─── Tasks ───────────────────────────────────────────────────────────────
+  /tasks:
+    get:
+      operationId: listTasks
+      tags: [tasks]
+      summary: List tasks
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: assignedTo
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Tasks list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Task"
+    post:
+      operationId: createTask
+      tags: [tasks]
+      summary: Create a task
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+
+  /tasks/{id}:
+    patch:
+      operationId: updateTask
+      tags: [tasks]
+      summary: Update a task
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+    delete:
+      operationId: deleteTask
+      tags: [tasks]
+      summary: Delete a task
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── Activities ──────────────────────────────────────────────────────────
+  /activities:
+    post:
+      operationId: createActivity
+      tags: [activities]
+      summary: Log an activity
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ActivityInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Activity"
+
+  /activities/recent:
+    get:
+      operationId: getRecentActivities
+      tags: [activities]
+      summary: Get recent activities across all entities
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Recent activities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Activity"
+
+  # ─── Analytics ───────────────────────────────────────────────────────────
+  /analytics/dashboard:
+    get:
+      operationId: getDashboardStats
+      tags: [analytics]
+      summary: Get KPI dashboard stats
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /analytics/revenue:
+    get:
+      operationId: getRevenueChart
+      tags: [analytics]
+      summary: Get monthly revenue data
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: months
+          in: query
+          schema:
+            type: integer
+            default: 6
+      responses:
+        "200":
+          description: Revenue chart data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RevenueDataPoint"
+
+  /analytics/pipeline-funnel:
+    get:
+      operationId: getPipelineFunnel
+      tags: [analytics]
+      summary: Get pipeline funnel data
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Funnel data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FunnelStage"
+
+  /analytics/lead-sources:
+    get:
+      operationId: getLeadSources
+      tags: [analytics]
+      summary: Get lead conversion by source
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Lead source breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeadSourceStat"
+
+  /analytics/team-performance:
+    get:
+      operationId: getTeamPerformance
+      tags: [analytics]
+      summary: Get team member performance stats
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Team performance
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TeamMemberStat"
+
+  /analytics/customer-growth:
+    get:
+      operationId: getCustomerGrowth
+      tags: [analytics]
+      summary: Get customer growth over time
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Growth chart data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GrowthDataPoint"
+
+  # ─── AI ──────────────────────────────────────────────────────────────────
+  /ai/score-lead/{id}:
+    post:
+      operationId: scoreLead
+      tags: [ai]
+      summary: Score a lead using AI
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Lead score
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeadScore"
+
+  /ai/generate-email:
+    post:
+      operationId: generateEmail
+      tags: [ai]
+      summary: Generate a follow-up email for a lead or customer
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailGenerationRequest"
+      responses:
+        "200":
+          description: Generated email
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedEmail"
+
+  /ai/insights:
+    get:
+      operationId: getAiInsights
+      tags: [ai]
+      summary: Get AI-generated business insights
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: AI insights
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AiInsight"
+
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
   schemas:
     HealthStatus:
       type: object
@@ -34,3 +783,606 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    # ── Auth ────────────────────────────────────────────────────────────────
+    RegisterInput:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+          minLength: 2
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+        role:
+          type: string
+          enum: [admin, manager, rep]
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+
+    # ── Users ───────────────────────────────────────────────────────────────
+    User:
+      type: object
+      required: [id, name, email, role, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    # ── Customers ───────────────────────────────────────────────────────────
+    Customer:
+      type: object
+      required: [id, name, email, status, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        company:
+          type: ["string", "null"]
+        email:
+          type: string
+        phone:
+          type: ["string", "null"]
+        industry:
+          type: ["string", "null"]
+        location:
+          type: ["string", "null"]
+        companySize:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [active, inactive, churned, prospect]
+        notes:
+          type: ["string", "null"]
+        tags:
+          type: array
+          items:
+            type: string
+        lastInteractionAt:
+          type: ["string", "null"]
+          format: date-time
+        assignedToId:
+          type: ["integer", "null"]
+        assignedTo:
+          $ref: "#/components/schemas/User"
+        createdAt:
+          type: string
+          format: date-time
+
+    CustomerInput:
+      type: object
+      required: [name, email]
+      properties:
+        name:
+          type: string
+        company:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        industry:
+          type: string
+        location:
+          type: string
+        companySize:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive, churned, prospect]
+        notes:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        assignedToId:
+          type: integer
+
+    CustomerUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        company:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        industry:
+          type: string
+        location:
+          type: string
+        companySize:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive, churned, prospect]
+        notes:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        assignedToId:
+          type: integer
+
+    CustomerPage:
+      type: object
+      required: [data, total, page, limit]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Customer"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    # ── Leads ───────────────────────────────────────────────────────────────
+    Lead:
+      type: object
+      required: [id, name, email, stage, score, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        company:
+          type: ["string", "null"]
+        email:
+          type: string
+        phone:
+          type: ["string", "null"]
+        stage:
+          type: string
+          enum: [new, contacted, qualified, proposal, negotiation, won, lost]
+        source:
+          type: ["string", "null"]
+        score:
+          type: integer
+        scoreLabel:
+          type: string
+          enum: [hot, warm, cold]
+        value:
+          type: ["number", "null"]
+        notes:
+          type: ["string", "null"]
+        priority:
+          type: string
+          enum: [high, medium, low]
+        tags:
+          type: array
+          items:
+            type: string
+        assignedToId:
+          type: ["integer", "null"]
+        assignedTo:
+          $ref: "#/components/schemas/User"
+        customerId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    LeadInput:
+      type: object
+      required: [name, email]
+      properties:
+        name:
+          type: string
+        company:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        stage:
+          type: string
+          enum: [new, contacted, qualified, proposal, negotiation, won, lost]
+        source:
+          type: string
+        value:
+          type: number
+        notes:
+          type: string
+        priority:
+          type: string
+          enum: [high, medium, low]
+        tags:
+          type: array
+          items:
+            type: string
+        assignedToId:
+          type: integer
+        customerId:
+          type: integer
+
+    LeadUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        company:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        stage:
+          type: string
+          enum: [new, contacted, qualified, proposal, negotiation, won, lost]
+        source:
+          type: string
+        value:
+          type: number
+        notes:
+          type: string
+        priority:
+          type: string
+          enum: [high, medium, low]
+        tags:
+          type: array
+          items:
+            type: string
+        assignedToId:
+          type: integer
+
+    LeadStageUpdate:
+      type: object
+      required: [stage]
+      properties:
+        stage:
+          type: string
+          enum: [new, contacted, qualified, proposal, negotiation, won, lost]
+
+    LeadPage:
+      type: object
+      required: [data, total, page, limit]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Lead"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    PipelineColumn:
+      type: object
+      required: [stage, leads, totalValue, count]
+      properties:
+        stage:
+          type: string
+        leads:
+          type: array
+          items:
+            $ref: "#/components/schemas/Lead"
+        totalValue:
+          type: number
+        count:
+          type: integer
+
+    PipelineBoard:
+      type: object
+      required: [columns]
+      properties:
+        columns:
+          type: array
+          items:
+            $ref: "#/components/schemas/PipelineColumn"
+
+    # ── Tasks ───────────────────────────────────────────────────────────────
+    Task:
+      type: object
+      required: [id, title, status, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, in_progress, done, cancelled]
+        priority:
+          type: string
+          enum: [high, medium, low]
+        dueAt:
+          type: ["string", "null"]
+          format: date-time
+        assignedToId:
+          type: ["integer", "null"]
+        assignedTo:
+          $ref: "#/components/schemas/User"
+        customerId:
+          type: ["integer", "null"]
+        leadId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    TaskInput:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        priority:
+          type: string
+          enum: [high, medium, low]
+        dueAt:
+          type: string
+          format: date-time
+        assignedToId:
+          type: integer
+        customerId:
+          type: integer
+        leadId:
+          type: integer
+
+    TaskUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [pending, in_progress, done, cancelled]
+        priority:
+          type: string
+          enum: [high, medium, low]
+        dueAt:
+          type: string
+          format: date-time
+
+    # ── Activities ──────────────────────────────────────────────────────────
+    Activity:
+      type: object
+      required: [id, type, description, createdAt]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [call, email, meeting, note, deal_won, deal_lost, stage_change, task_completed]
+        description:
+          type: string
+        customerId:
+          type: ["integer", "null"]
+        leadId:
+          type: ["integer", "null"]
+        userId:
+          type: ["integer", "null"]
+        user:
+          $ref: "#/components/schemas/User"
+        metadata:
+          type: object
+        createdAt:
+          type: string
+          format: date-time
+
+    ActivityInput:
+      type: object
+      required: [type, description]
+      properties:
+        type:
+          type: string
+          enum: [call, email, meeting, note, deal_won, deal_lost, stage_change, task_completed]
+        description:
+          type: string
+        customerId:
+          type: integer
+        leadId:
+          type: integer
+        metadata:
+          type: object
+
+    # ── Analytics ───────────────────────────────────────────────────────────
+    DashboardStats:
+      type: object
+      required: [totalCustomers, activeLeads, dealsWon, conversionRate, totalRevenue, monthlyGrowth, hotLeads, tasksOverdue]
+      properties:
+        totalCustomers:
+          type: integer
+        activeLeads:
+          type: integer
+        dealsWon:
+          type: integer
+        conversionRate:
+          type: number
+        totalRevenue:
+          type: number
+        monthlyGrowth:
+          type: number
+        hotLeads:
+          type: integer
+        tasksOverdue:
+          type: integer
+        newCustomersThisMonth:
+          type: integer
+        newLeadsThisMonth:
+          type: integer
+
+    RevenueDataPoint:
+      type: object
+      required: [month, revenue, deals]
+      properties:
+        month:
+          type: string
+        revenue:
+          type: number
+        deals:
+          type: integer
+
+    FunnelStage:
+      type: object
+      required: [stage, count, value]
+      properties:
+        stage:
+          type: string
+        count:
+          type: integer
+        value:
+          type: number
+
+    LeadSourceStat:
+      type: object
+      required: [source, count, conversionRate]
+      properties:
+        source:
+          type: string
+        count:
+          type: integer
+        conversionRate:
+          type: number
+
+    TeamMemberStat:
+      type: object
+      required: [userId, name, dealsWon, leadsManaged, conversionRate, revenue]
+      properties:
+        userId:
+          type: integer
+        name:
+          type: string
+        dealsWon:
+          type: integer
+        leadsManaged:
+          type: integer
+        conversionRate:
+          type: number
+        revenue:
+          type: number
+
+    GrowthDataPoint:
+      type: object
+      required: [month, customers, leads]
+      properties:
+        month:
+          type: string
+        customers:
+          type: integer
+        leads:
+          type: integer
+
+    # ── AI ──────────────────────────────────────────────────────────────────
+    LeadScore:
+      type: object
+      required: [leadId, score, label, breakdown, reasoning]
+      properties:
+        leadId:
+          type: integer
+        score:
+          type: integer
+        label:
+          type: string
+          enum: [hot, warm, cold]
+        breakdown:
+          type: object
+        reasoning:
+          type: string
+
+    EmailGenerationRequest:
+      type: object
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [first_outreach, follow_up, proposal, meeting_reminder, closing]
+        leadId:
+          type: integer
+        customerId:
+          type: integer
+        context:
+          type: string
+
+    GeneratedEmail:
+      type: object
+      required: [subject, body]
+      properties:
+        subject:
+          type: string
+        body:
+          type: string
+        tone:
+          type: string
+
+    AiInsight:
+      type: object
+      required: [id, type, title, description, impact]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [opportunity, warning, recommendation, trend]
+        title:
+          type: string
+        description:
+          type: string
+        impact:
+          type: string
+          enum: [high, medium, low]
+        metric:
+          type: ["string", "null"]
+        value:
+          type: ["string", "null"]
