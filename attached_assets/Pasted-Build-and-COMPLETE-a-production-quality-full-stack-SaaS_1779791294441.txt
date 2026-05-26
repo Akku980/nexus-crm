@@ -1,0 +1,484 @@
+Build and COMPLETE a production-quality full-stack SaaS application autonomously.
+
+PROJECT TITLE:
+AI CRM for Small Businesses
+
+GOAL:
+Create a startup-quality, recruiter-impressive, full-stack SaaS CRM platform that looks HUMAN MADE and portfolio-worthy for a software engineering resume.
+
+You must complete EVERYTHING yourself:
+- architecture
+- frontend
+- backend
+- database
+- authentication
+- APIs
+- AI features
+- analytics
+- email automation
+- deployment setup
+- GitHub repository creation
+- commit history
+- polished README
+- push complete project to GitHub
+
+Do NOT stop midway.
+Do NOT leave placeholders.
+Make independent engineering decisions.
+
+==================================================
+PRODUCT IDEA
+==================================================
+
+Build a modern AI-powered CRM platform for small businesses to manage customers, leads, and sales.
+
+Inspired by:
+HubSpot + Salesforce + Pipedrive + AI assistant
+
+The CRM should help businesses:
+
+- Manage customers
+- Track leads
+- Score leads automatically
+- Manage sales pipeline
+- Generate AI follow-up emails
+- Automate reminders
+- Analyze business performance
+- Track team performance
+
+The product should feel like a REAL SaaS startup.
+
+==================================================
+TECH STACK
+==================================================
+
+Frontend:
+- Next.js (TypeScript)
+- Tailwind CSS
+- shadcn/ui
+- React Query
+
+Backend:
+- Node.js + NestJS preferred
+(or Express if justified)
+
+Database:
+- PostgreSQL
+- Prisma ORM
+
+Authentication:
+- JWT auth
+- Refresh tokens
+- Google OAuth
+- Role-based access
+
+Charts:
+- Recharts
+
+AI:
+- OpenAI API integration
+(for smart follow-ups and insights)
+
+Email:
+- Resend or Nodemailer
+
+Background jobs:
+- Redis + BullMQ
+
+Deployment ready:
+- Docker
+- Docker Compose
+
+==================================================
+CORE FEATURES
+==================================================
+
+1. Authentication
+- Signup/Login
+- JWT auth
+- Google login
+- Forgot password
+- Email verification
+- Protected routes
+
+User Roles:
+- Admin
+- Sales Manager
+- Sales Rep
+
+==================================================
+2. CUSTOMER MANAGEMENT
+==================================================
+
+Users can:
+
+- Add customers
+- Edit customers
+- Delete customers
+- Search customers
+- Filter customers
+
+Customer fields:
+- Name
+- Company
+- Email
+- Phone
+- Industry
+- Location
+- Company size
+- Status
+- Last interaction
+- Notes
+
+Include:
+- customer timeline/activity history
+- notes
+- tags
+
+==================================================
+3. LEAD MANAGEMENT
+==================================================
+
+Lead pipeline system.
+
+Stages:
+- New Lead
+- Contacted
+- Qualified
+- Proposal Sent
+- Negotiation
+- Won
+- Lost
+
+Features:
+- drag-and-drop Kanban board
+- lead conversion tracking
+- lead source tracking
+- priority tags
+
+==================================================
+4. AI LEAD SCORING
+==================================================
+
+Automatically score leads.
+
+Scoring based on:
+- engagement
+- company size
+- interaction frequency
+- response rate
+- purchase potential
+
+Show:
+Lead Score:
+0–100
+
+Examples:
+“Hot Lead”
+“Warm Lead”
+“Cold Lead”
+
+==================================================
+5. AI FOLLOW-UP GENERATION
+==================================================
+
+Generate intelligent follow-up emails.
+
+Examples:
+- first outreach
+- follow-up after no reply
+- proposal follow-up
+- meeting reminder
+- closing email
+
+AI should:
+- personalize emails
+- use customer history
+- feel professional
+
+Allow:
+- regenerate email
+- edit before sending
+
+==================================================
+6. EMAIL AUTOMATION
+==================================================
+
+Automated reminders:
+- follow-up reminders
+- inactivity reminders
+- lead reminders
+
+Scheduled email sequences.
+
+==================================================
+7. ANALYTICS DASHBOARD
+==================================================
+
+Professional dashboard.
+
+Include:
+
+KPIs:
+- total customers
+- active leads
+- revenue generated
+- conversion rate
+- deals won
+- sales growth
+
+Charts:
+- sales pipeline funnel
+- lead conversion chart
+- monthly revenue
+- sales performance
+- customer growth
+- team performance
+
+Dashboard must look premium.
+
+==================================================
+8. BUSINESS ANALYTICS
+==================================================
+
+AI insights:
+
+Examples:
+“Most conversions come from LinkedIn leads.”
+
+“Email response rate dropped 12%.”
+
+“Sales team converts healthcare clients best.”
+
+Provide:
+- recommendations
+- performance insights
+- sales suggestions
+
+==================================================
+9. TASK & REMINDER SYSTEM
+==================================================
+
+Sales reps can:
+- create tasks
+- schedule meetings
+- set reminders
+- log interactions
+
+==================================================
+10. SEARCH & FILTERING
+==================================================
+
+Advanced filters:
+- status
+- lead stage
+- company
+- industry
+- assigned rep
+- location
+
+==================================================
+DATABASE DESIGN
+==================================================
+
+Create professional schema.
+
+Tables:
+- users
+- customers
+- leads
+- lead_scores
+- deals
+- activities
+- emails
+- reminders
+- teams
+- analytics
+- notes
+- tags
+
+Include:
+- Prisma schema
+- relationships
+- indexes
+- ER diagram
+
+==================================================
+API QUALITY
+==================================================
+
+Build production-quality APIs.
+
+Must include:
+- validation
+- DTOs
+- pagination
+- rate limiting
+- logging
+- proper error handling
+
+Generate:
+Swagger/OpenAPI docs
+
+==================================================
+UI/UX REQUIREMENTS
+==================================================
+
+VERY IMPORTANT:
+This MUST look HUMAN MADE.
+
+Avoid generic AI-generated dashboard style.
+
+Design:
+- modern SaaS CRM feel
+- premium UI
+- responsive
+- dark/light mode
+- clean spacing
+- polished interactions
+
+Pages:
+- Landing Page
+- Login/Register
+- Dashboard
+- Customers
+- Leads
+- Pipeline
+- Analytics
+- Email Center
+- Team Management
+- Settings
+
+Use:
+- clean typography
+- subtle animations
+- meaningful empty states
+
+==================================================
+REALISTIC DATA
+==================================================
+
+Seed realistic CRM data:
+
+Minimum:
+- 1000+ customers
+- 500+ leads
+- sales activity history
+- realistic emails
+- multiple industries
+
+==================================================
+REPOSITORY REQUIREMENTS
+==================================================
+
+Create and push to a NEW GitHub repository.
+
+Professional repository name examples:
+ai-crm-platform
+smart-crm-saas
+crm-for-small-business
+
+Push EVERYTHING.
+
+Include:
+- Docker setup
+- .env.example
+- CI/CD workflow
+- GitHub Actions
+- LICENSE
+- .gitignore
+
+==================================================
+COMMIT HISTORY
+==================================================
+
+CRITICAL:
+Create realistic HUMAN commit history.
+
+Minimum:
+20–35 commits.
+
+Examples:
+- initialize crm architecture
+- implement auth module
+- add customer management
+- build lead scoring service
+- improve dashboard responsiveness
+- refactor analytics logic
+- update README assets
+
+Do NOT make one giant AI-looking commit.
+
+==================================================
+README REQUIREMENTS
+==================================================
+
+Create a PROFESSIONAL README.md
+
+Include:
+1. Overview
+2. Business Problem
+3. Features
+4. Architecture
+5. Database Schema
+6. API Documentation
+7. Screenshots
+8. Installation
+9. Environment Variables
+10. Deployment Guide
+11. Folder Structure
+12. Challenges Solved
+13. Future Improvements
+14. Resume Highlights
+
+README must feel naturally human-written.
+
+Avoid robotic wording.
+
+Include:
+- badges
+- screenshots
+- GIF previews
+- architecture diagram
+
+==================================================
+QUALITY BAR
+==================================================
+
+The final project must be:
+
+- Resume worthy
+- Recruiter impressive
+- Startup quality
+- Production-ready
+- Human-made
+- Full-stack engineering quality
+- Deployable
+- Portfolio worthy
+
+Avoid:
+- placeholders
+- fake features
+- empty pages
+- TODO comments
+- AI-generated appearance
+- generic templates
+
+Everything should feel intentionally handcrafted.
+
+==================================================
+FINAL DELIVERABLES
+==================================================
+
+At completion provide:
+
+1. GitHub repository URL
+2. Architecture explanation
+3. Screenshots
+4. API documentation
+5. Deployment instructions
+6. Feature summary
+7. Resume bullet points
+8. List of all created files
+
+Do not stop until the ENTIRE project is fully implemented and pushed to GitHub.
